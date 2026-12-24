@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>This site has moved</title>
+<link rel="canonical" href="https://ohmygodjim.github.io/games-tracker/">
+<noscript><meta http-equiv="refresh" content="0; url=https://ohmygodjim.github.io/games-tracker/"></noscript>
+<script>
+(function () {
+  'use strict';
+  var HOST = 'https://ohmygodjim.github.io';
+  var LINK_MAX = 100000;
+  var SITES = {"Marathon_Salvage_Tracker":["marathon_salvage_v2","marathon_salvage_tracked"],"Arc-Raiders-Upgrades":["arc-raiders-progress-v1","arc-raiders-prefs-v1"],"pt-product-atlas":["ptatlas.v1"],"games-tracker":[],"Predict-Podcast-Listening-Time":[],"Flappy_Chicken":["flappy_chicken_best","flappy_chicken_achievements"],"mancala":[],"Viral-Tracker":["viral_tracker_data_v2","viral_tracker_config_v1"]};
+  var own = function (o, k) { return Object.prototype.hasOwnProperty.call(o, k); };
+  var path = location.pathname;
+  var site = "games-tracker";
+  if (site === null) {                       // 404 page: known folders only
+    site = path.split('/')[1] || '';
+    if (!own(SITES, site)) return;
+  } else {
+    path = '/' + site + '/';
+  }
+  var base = HOST + path + location.search;
+  var hash = location.hash.indexOf('#mv1') === 0 ? '' : location.hash;
+  var plain = base + hash;
+
+  var data = {}, found = 0;
+  SITES[site].forEach(function (k) {
+    try { var v = localStorage.getItem(k); if (v !== null) { data[k] = v; found++; } } catch (e) {}
+  });
+
+  function encode(obj) {
+    var b = new TextEncoder().encode(JSON.stringify(obj)), s = '';
+    for (var i = 0; i < b.length; i += 8192) s += String.fromCharCode.apply(null, b.subarray(i, i + 8192));
+    return btoa(s).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+  }
+  function ready(fn) { if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', fn); else fn(); }
+  function link(href) { ready(function () { var a = document.getElementById('go'); a.href = href; a.textContent = href.split('#')[0]; }); }
+
+  var code = found ? encode({ s: site, h: hash.length <= 20000 ? hash : '', d: data }) : '';
+  if (code.length <= LINK_MAX) {
+    var to = code ? base + '#mv1=' + code : plain;
+    link(to);
+    location.replace(to);
+    return;
+  }
+
+  // Too big for a link: hand it over by copy and paste.
+  ready(function () {
+    function el(tag, text) { var n = document.createElement(tag); if (text) n.textContent = text; document.body.appendChild(n); return n; }
+    document.body.textContent = '';
+    el('h1', 'This site has moved');
+    el('p', 'Your saved data is too big to travel in a link. 1) Copy the code below. 2) Open the new site. 3) Paste it there. Your data here is not deleted.');
+    var box = el('textarea'); box.readOnly = true; box.value = code; box.rows = 6; box.style.width = '100%'; box.id = 'code';
+    var copy = el('button', 'Copy code'); copy.type = 'button';
+    copy.onclick = function () {
+      var done = function () { copy.textContent = 'Copied'; };
+      var manual = function () { box.focus(); box.select(); if (document.execCommand('copy')) done(); else copy.textContent = 'Press Ctrl or Cmd + C'; };
+      if (navigator.clipboard) navigator.clipboard.writeText(code).then(done, manual); else manual();
+    };
+    var save = el('a', 'Save code as a file'); save.download = site + '-progress.txt';
+    save.href = URL.createObjectURL(new Blob([code], { type: 'text/plain' })); save.style.marginLeft = '1em';
+    var p = el('p'), a = document.createElement('a'); a.id = 'paste'; a.textContent = 'Open the new site and paste'; a.href = base + '#mv1-paste'; p.appendChild(a);
+    var q = el('p'), b = document.createElement('a'); b.textContent = 'Go there without my data'; b.href = plain; q.appendChild(b);
+  });
+})();
+</script>
+<style>body{font:16px/1.5 system-ui,sans-serif;max-width:36em;margin:3em auto;padding:0 1em;overflow-wrap:anywhere}button{font:inherit}</style>
+</head>
+<body>
+<p>This site has moved to <a id="go" href="https://ohmygodjim.github.io/games-tracker/">https://ohmygodjim.github.io/games-tracker/</a></p>
+</body>
+</html>

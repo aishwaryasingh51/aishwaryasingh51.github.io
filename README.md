@@ -1,0 +1,1 @@
+These pages forward old GitHub Pages addresses to their new home at https://ohmygodjim.github.io/ and, where a site had saved progress in your browser, offer to carry it across (nothing is deleted from the old address, and nothing is saved on the new one until you agree).
